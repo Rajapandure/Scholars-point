@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hourly Production Management</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #dce8fa 0%, #c7daf5 50%, #dce7f3 100%);
+    --glass-bg: rgba(255, 255, 255, 0.80);
+    --glass-border: rgba(255, 255, 255, 0.94);
+    --glass-shadow: 0 8px 32px rgba(23, 70, 138, 0.09);
+    --primary: #17468a;
+    --primary-hover: #1e5bb3;
+    --accent: #0284c7;
+    --danger: #dc2626;
+    --success: #15803d;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --border-subtle: rgba(148, 163, 184, 0.35);
+    --radius-lg: 18px;
+    --radius-md: 10px;
+    --radius-sm: 6px;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    background: var(--bg-gradient);
+    color: var(--text-main);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Login Screen */
+  .login-wrapper {
+    min-height: calc(100vh - 40px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    box-shadow: 0 18px 48px rgba(23, 70, 138, 0.14);
+    padding: 30px 28px;
+  }
+
+  .login-title {
+    margin: 0 0 6px 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+    text-align: center;
+  }
+
+  .login-subtitle {
+    margin: 0 0 22px 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .creds-box {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(241, 245, 249, 0.85);
+    border: 1px solid var(--border-subtle);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .creds-box strong {
+    color: var(--primary);
+  }
+
+  /* Main App Container */
+  .container {
+    max-width: 1680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow);
+    padding: 20px 24px;
+  }
+
+  .header-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-banner h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--primary);
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .meta-pill {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--border-subtle);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .role-pill {
+    background: #17468a;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  h2.section-title {
+    margin: 0 0 14px 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+
+  .grid-add {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-group label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+  }
+
+  input, select {
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.95);
+    font-size: 13px;
+    color: var(--text-main);
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+  }
+
+  input[readonly], select:disabled {
+    background: rgba(241, 245, 249, 0.9);
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  input.input-error {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+  }
+
+  .error-banner {
+    display: none;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(254, 226, 226, 0.95);
+    border: 1px solid rgba(220, 38, 38, 0.4);
+    color: #991b1b;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .kpi-box {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+  }
+
+  .kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
+  }
+
+  .kpi-value {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-top: 2px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  button {
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  button:hover {
+    background: var(--primary-hover);
+  }
+
+  button.secondary {
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--primary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  button.secondary:hover {
+    background: #fff;
+  }
+
+  button.danger {
+    background: #dc2626;
+    color: #fff;
+  }
+
+  button.danger:hover {
+    background: #b91c1c;
+  }
+
+  .table-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .filter-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .inline-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .inline-filter label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .inline-filter input, .inline-filter select {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  thead th {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    padding: 10px 7px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.3px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  tbody td {
+    padding: 6px 5px;
+    border-bottom: 1px solid rgba(203, 213, 225, 0.6);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: rgba(224, 242, 254, 0.45);
+  }
+
+  td select {
+    padding: 5px 6px;
+    font-size: 11.5px;
+    border-radius: var(--radius-sm);
+    max-width: 195px;
+  }
+
+  td input[type="number"], td input[type="text"] {
+    padding: 5px 6px;
+    font-size: 12px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+  }
+
+  .w-hr { width: 48px; }
+  .w-sam { width: 66px; }
+  .w-tgt { width: 72px; }
+  .w-whr { width: 54px; }
+  .w-rem { width: 110px; }
+
+  .helper-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-wrapper">
+  <div class="login-card">
+    <h1 class="login-title">HOURLY PRODUCTION SYSTEM</h1>
+    <p class="login-subtitle">Sign in as Admin or Assigned Line Writer (Lines 1–14)</p>
+    <form class="login-form" onsubmit="handleLogin(event)">
+      <div class="field-group">
+        <label for="loginUsername">Username</label>
+        <input type="text" id="loginUsername" placeholder="e.g. admin or line1" autocomplete="username" required />
+      </div>
+      <div class="field-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" style="padding:10px; font-size:13px;">Sign In</button>
+    </form>
+    <div id="loginError" class="error-banner"></div>
+    <div class="creds-box">
+      <strong>Admin Access (All 14 Lines + Combined Master Export):</strong><br />
+      Username: <code>admin</code> &nbsp;|&nbsp; Password: <code>admin123</code><br /><br />
+      <strong>Line Writers (Strictly Restricted to Assigned Line Only):</strong><br />
+      Line 1: <code>line1</code> / <code>line1@123</code><br />
+      Line 2: <code>line2</code> / <code>line2@123</code><br />
+      ... up to Line 14: <code>line14</code> / <code>line14@123</code>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div id="appContainer" class="container hidden">
+  <!-- Top Header -->
+  <div class="glass-card header-banner">
+    <h1>HOURLY PRODUCTION MANAGEMENT SYSTEM</h1>
+    <div class="header-meta">
+      <span class="role-pill" id="activeUserBadge">Admin</span>
+      <span class="meta-pill" id="lineCountBadge">14 Lines</span>
+      <span class="meta-pill" id="employeeCountBadge">0 Employees</span>
+      <span class="meta-pill">9 Hourly Production Entries</span>
+      <button type="button" class="danger" onclick="logoutUser()" style="padding:5px 12px;">Logout</button>
+    </div>
+  </div>
+
+  <!-- Production Selection -->
+  <div class="glass-card">
+    <h2 class="section-title">Production Selection</h2>
+    <div class="grid-4">
+      <div class="field-group">
+        <label for="prodDate">Production Date</label>
+        <input type="date" id="prodDate" value="2026-11-29" onchange="onDateChange()" />
+      </div>
+      <div class="field-group">
+        <label for="lineSelect">Production Line</label>
+        <select id="lineSelect" onchange="onLineChange()"></select>
+      </div>
+      <div class="field-group">
+        <label for="supervisorInput">Supervisor / Writer</label>
+        <input type="text" id="supervisorInput" placeholder="Supervisor name" />
+      </div>
+      <div class="field-group">
+        <label for="workingMinutes">Working Minutes / Employee</label>
+        <input type="number" id="workingMinutes" value="540" oninput="onWorkingMinutesChange()" />
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-box">
+        <div class="kpi-label">Employees</div>
+        <div class="kpi-value" id="kpiEmp">0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Total Production</div>
+        <div class="kpi-value" id="kpiProd">0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Total SAM Produced</div>
+        <div class="kpi-value" id="kpiSam">0.00</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Average Efficiency</div>
+        <div class="kpi-value" id="kpiEff">0.0%</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <!-- Admin-only CSV Master Import & Template -->
+      <div id="adminImportGroup" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <label style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Employee Master Import (CSV)</label>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" style="font-size:11.5px; max-width:210px;" />
+        <button type="button" onclick="importMasterCSV()">Import Employee Master</button>
+        <button type="button" class="secondary" onclick="downloadMasterTemplate()">Download Master Template</button>
+      </div>
+
+      <!-- Available to both Admin and Line Writer (strictly current line for Writer) -->
+      <button type="button" class="secondary" id="exportLineBtn" onclick="exportLineCSV()">Export Line Production</button>
+
+      <!-- Admin-only Combined Master CSV Export across all 14 lines -->
+      <button type="button" class="secondary" id="exportAllBtn" onclick="exportAllCombinedCSV()">Export All Lines (Combined Master CSV)</button>
+
+      <button type="button" onclick="saveProductionData()">Save Production</button>
+      <button type="button" class="danger" id="clearAllDataBtn" onclick="clearAllData()">Clear All Data</button>
+    </div>
+    <div class="helper-note" id="roleHelperNote">
+      SAM Produced = Production × SAM. Efficiency % = (SAM Produced ÷ Available Minutes) × 100. Target = Available Minutes ÷ SAM.
+    </div>
+  </div>
+
+  <!-- Add New Operator to Master -->
+  <div class="glass-card">
+    <h2 class="section-title" id="addOperatorHeading">Add New Operator to Line</h2>
+    <div class="grid-add">
+      <div class="field-group">
+        <label for="newCard">Card No. *</label>
+        <input type="text" id="newCard" placeholder="e.g. 61100110" oninput="checkDuplicateCardLive()" />
+      </div>
+      <div class="field-group">
+        <label for="newName">Name *</label>
+        <input type="text" id="newName" placeholder="Operator name" />
+      </div>
+      <div class="field-group">
+        <label for="newDoj">DOJ</label>
+        <input type="text" id="newDoj" placeholder="dd/mm/yyyy or 15-Jan" />
+      </div>
+      <div class="field-group">
+        <label for="newGrade">Grade</label>
+        <input type="text" id="newGrade" placeholder="A / B / C" />
+      </div>
+      <div class="field-group">
+        <label for="newSection">Section</label>
+        <input type="text" id="newSection" placeholder="e.g. Assembly, Front" />
+      </div>
+      <div class="field-group">
+        <label for="newOptn">Optn Code</label>
+        <input type="text" id="newOptn" placeholder="e.g. MF16WMG-4368" />
+      </div>
+      <div class="field-group">
+        <label for="newMachine">Machine</label>
+        <input type="text" id="newMachine" placeholder="e.g. SNLS" />
+      </div>
+      <div class="field-group">
+        <label for="newOp">Operation</label>
+        <input type="text" id="newOp" placeholder="Operation name" />
+      </div>
+      <div class="field-group">
+        <label for="newSam">SAM</label>
+        <input type="number" step="0.01" id="newSam" placeholder="0.35" />
+      </div>
+      <div class="field-group">
+        <label for="lockedLineDisplay">Assigned Line (Locked)</label>
+        <input type="text" id="lockedLineDisplay" readonly />
+      </div>
+      <div class="field-group">
+        <button type="button" onclick="addNewOperator()">Add Operator</button>
+      </div>
+    </div>
+    <div id="duplicateCardWarning" class="error-banner"></div>
+  </div>
+
+  <!-- Employee Hourly Production Details -->
+  <div class="glass-card">
+    <h2 class="section-title">Employee Hourly Production Details</h2>
+
+    <!-- Always-visible filter bar -->
+    <div class="table-controls" id="alwaysVisibleFilterBar">
+      <div class="filter-cluster">
+        <div class="inline-filter">
+          <label for="cardFilterInput">Filter Card No.:</label>
+          <input type="text" id="cardFilterInput" placeholder="Type Card No. or Name..." oninput="renderTable()" style="width:165px;" />
+        </div>
+        <div class="inline-filter">
+          <label for="cardDropdownFilter">Card No. (Asc):</label>
+          <select id="cardDropdownFilter" onchange="onCardDropdownFilterChange()">
+            <option value="">All Card Nos. (Ascending)</option>
+          </select>
+        </div>
+        <div class="inline-filter">
+          <label for="sectionFilterSelect">Section (A-Z):</label>
+          <select id="sectionFilterSelect" onchange="renderTable()">
+            <option value="ALL">All Sections (A-Z)</option>
+          </select>
+        </div>
+        <div class="inline-filter">
+          <label for="modelCategoryFilter">Option Code Model:</label>
+          <select id="modelCategoryFilter" onchange="renderTable()">
+            <option value="ALL">All Model Categories</option>
+          </select>
+        </div>
+        <div class="inline-filter">
+          <label for="operationFilterSelect">Operation (A-Z):</label>
+          <select id="operationFilterSelect" onchange="renderTable()">
+            <option value="ALL">All Operations (A-Z)</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="secondary" onclick="resetTableFilters()">Clear Filters</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>SR.</th>
+            <th>LINE NO.</th>
+            <th>CARD NO.</th>
+            <th>NAME</th>
+            <th>DOJ</th>
+            <th>GRADE</th>
+            <th>SECTION</th>
+            <th>OPTN CODE</th>
+            <th>MACHINE</th>
+            <th>OPERATION</th>
+            <th>SAM</th>
+            <th>TARGET</th>
+            <th>WORKING HOURS</th>
+            <th>1</th>
+            <th>2</th>
+            <th>3</th>
+            <th>4</th>
+            <th>5</th>
+            <th>6</th>
+            <th>7</th>
+            <th>8</th>
+            <th>9</th>
+            <th>PRODUCTION</th>
+            <th>SAM PRODUCED</th>
+            <th>EFF %</th>
+            <th>SING</th>
+            <th>REMARKS</th>
+          </tr>
+        </thead>
+        <tbody id="prodBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_SECTIONS = ["Assembly", "Back", "Finishing", "Front", "Preparatory"];
+const STORAGE_MASTER_KEY = "ppc_master_employees_v7";
+const STORAGE_PROD_PREFIX = "ppc_prod_data_v7_";
+const STORAGE_SESSION_KEY = "ppc_active_session_v7";
+
+// Build 15 User Accounts: 1 Admin + 14 Line Writers
+const USERS = {
+  admin: { password: "admin123", role: "admin", line: null, displayName: "Admin (All Lines)" }
+};
+for (let i = 1; i <= 14; i++) {
+  USERS[`line${i}`] = {
+    password: `line${i}@123`,
+    role: "writer",
+    line: i,
+    displayName: `Line ${i} Writer`
+  };
+}
+
+let currentUser = null;
+
+const INITIAL_MASTER = [];
+
+let masterEmployees = loadMasterFromStorage();
+let activeRows = [];
+
+function loadMasterFromStorage() {
+  try {
+    const saved = localStorage.getItem(STORAGE_MASTER_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+  return [...INITIAL_MASTER];
+}
+
+function saveMasterToStorage() {
+  localStorage.setItem(STORAGE_MASTER_KEY, JSON.stringify(masterEmployees));
+}
+
+function getProdStorageKey(dateStr, lineNum) {
+  return `${STORAGE_PROD_PREFIX}${dateStr}_line_${lineNum}`;
+}
+
+function handleLogin(event) {
+  event.preventDefault();
+  const uname = document.getElementById("loginUsername").value.trim().toLowerCase();
+  const pwd = document.getElementById("loginPassword").value;
+  const errEl = document.getElementById("loginError");
+
+  const account = USERS[uname];
+  if (!account || account.password !== pwd) {
+    errEl.textContent = "Invalid username or password. Try admin / admin123 or line1 / line1@123.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  errEl.style.display = "none";
+  currentUser = { username: uname, ...account };
+  sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentUser));
+  enterApp();
+}
+
+function logoutUser() {
+  currentUser = null;
+  sessionStorage.removeItem(STORAGE_SESSION_KEY);
+  document.getElementById("appContainer").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("loginPassword").value = "";
+}
+
+function enterApp() {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appContainer").classList.remove("hidden");
+
+  const isAdmin = currentUser.role === "admin";
+  document.getElementById("activeUserBadge").textContent = currentUser.displayName;
+  document.getElementById("adminImportGroup").classList.toggle("hidden", !isAdmin);
+  document.getElementById("exportAllBtn").classList.toggle("hidden", !isAdmin);
+  document.getElementById("clearAllDataBtn").classList.toggle("hidden", !isAdmin);
+
+  populateLineDropdowns();
+  updateEmployeeCountBadge();
+  refreshFilterControls();
+
+  const activeLine = Number(document.getElementById("lineSelect").value);
+  updateLockedLineUI(activeLine);
+  loadLine(activeLine);
+}
+
+function getAccessibleMasterEmployees() {
+  if (!currentUser || currentUser.role === "admin") return masterEmployees;
+  return masterEmployees.filter(e => Number(e.line) === Number(currentUser.line));
+}
+
+function updateEmployeeCountBadge() {
+  const list = getAccessibleMasterEmployees();
+  const label = currentUser && currentUser.role === "writer"
+    ? `${list.length} Employees (Line ${currentUser.line})`
+    : `${list.length} Employees (All Lines)`;
+  document.getElementById("employeeCountBadge").textContent = label;
+}
+
+function updateLockedLineUI(lineNum) {
+  document.getElementById("lockedLineDisplay").value = `Line ${lineNum}`;
+  document.getElementById("addOperatorHeading").textContent = `Add New Operator to Line ${lineNum} (Line Locked)`;
+  document.getElementById("exportLineBtn").textContent = `Export Line ${lineNum} Production`;
+}
+
+function compareCardAsc(cardA, cardB) {
+  const strA = String(cardA ?? "").trim();
+  const strB = String(cardB ?? "").trim();
+  const isNumA = /^\d+$/.test(strA);
+  const isNumB = /^\d+$/.test(strB);
+  if (isNumA && isNumB) {
+    const nA = Number(strA);
+    const nB = Number(strB);
+    if (nA !== nB) return nA - nB;
+    return strA.localeCompare(strB);
+  }
+  if (isNumA) return -1;
+  if (isNumB) return 1;
+  return strA.localeCompare(strB, undefined, { sensitivity: "base" });
+}
+
+function compareAlphaAsc(a, b) {
+  return String(a ?? "").trim().localeCompare(String(b ?? "").trim(), undefined, {
+    sensitivity: "base",
+    numeric: true
+  });
+}
+
+function uniqueSortedAlpha(values) {
+  const seen = new Set();
+  const result = [];
+  for (const v of values) {
+    const clean = String(v ?? "").trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(clean);
+    }
+  }
+  return result.sort(compareAlphaAsc);
+}
+
+function findExistingEmployeeByCard(cardNo) {
+  const normalized = String(cardNo ?? "").trim().toLowerCase();
+  if (!normalized) return null;
+  return masterEmployees.find(e => String(e.cardNo ?? "").trim().toLowerCase() === normalized) || null;
+}
+
+function checkDuplicateCardLive() {
+  const input = document.getElementById("newCard");
+  const warning = document.getElementById("duplicateCardWarning");
+  const existing = findExistingEmployeeByCard(input.value);
+  if (existing) {
+    input.classList.add("input-error");
+    const lineInfo = currentUser && currentUser.role === "admin" ? ` (Line ${existing.line})` : "";
+    warning.textContent = `Duplicate Card No.: "${existing.cardNo}" already exists for ${existing.name || "an employee"}${lineInfo}. Please enter a unique Card No.`;
+    warning.style.display = "block";
+    return true;
+  } else {
+    input.classList.remove("input-error");
+    warning.textContent = "";
+    warning.style.display = "none";
+    return false;
+  }
+}
+
+function getAllSectionsSorted() {
+  const source = getAccessibleMasterEmployees();
+  const fromMaster = source.map(e => e.section).filter(Boolean);
+  const fromActive = activeRows.map(r => r.section).filter(Boolean);
+  return uniqueSortedAlpha([...DEFAULT_SECTIONS, ...fromMaster, ...fromActive]);
+}
+
+function extractModelCategory(optnCode) {
+  const str = String(optnCode ?? "").trim();
+  if (!str) return "Uncategorized";
+  const parts = str.split("-").map(p => p.trim());
+  for (const p of parts) {
+    if (/^\d{4}$/.test(p)) return p;
+  }
+  const match4 = str.match(/\b(\d{4})\b/);
+  if (match4) return match4[1];
+  const matchAnyNum = str.match(/(\d+)/);
+  return matchAnyNum ? matchAnyNum[1] : "Other";
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function buildCategorizedOptnOptions(selectedCode, selectedModelCategory) {
+  const groupsMap = new Map();
+  const source = getAccessibleMasterEmployees();
+
+  source.forEach(emp => {
+    const code = String(emp.optnCode ?? "").trim();
+    if (!code) return;
+    const cat = extractModelCategory(code);
+    if (selectedModelCategory && selectedModelCategory !== "ALL" && cat !== selectedModelCategory) {
+      return;
+    }
+    if (!groupsMap.has(cat)) {
+      groupsMap.set(cat, new Set());
+    }
+    groupsMap.get(cat).add(code);
+  });
+
+  const curCode = String(selectedCode ?? "").trim();
+  if (curCode) {
+    const curCat = extractModelCategory(curCode);
+    if (!groupsMap.has(curCat)) {
+      groupsMap.set(curCat, new Set());
+    }
+    groupsMap.get(curCat).add(curCode);
+  }
+
+  const sortedCategories = [...groupsMap.keys()].sort(compareAlphaAsc);
+  let html = `<option value="">Select Optn Code</option>`;
+
+  sortedCategories.forEach(cat => {
+    const codes = [...groupsMap.get(cat)].sort(compareAlphaAsc);
+    html += `<optgroup label="Model ${escapeHtml(cat)}">`;
+    codes.forEach(code => {
+      const sel = code === curCode ? "selected" : "";
+      html += `<option value="${escapeHtml(code)}" ${sel}>${escapeHtml(code)}</option>`;
+    });
+    html += `</optgroup>`;
+  });
+
+  return html;
+}
+
+function populateLineDropdowns() {
+  const lineSelect = document.getElementById("lineSelect");
+
+  if (currentUser && currentUser.role === "writer") {
+    const assigned = Number(currentUser.line);
+    lineSelect.innerHTML = `<option value="${assigned}">Line ${assigned}</option>`;
+    lineSelect.value = String(assigned);
+    lineSelect.disabled = true;
+    document.getElementById("lineCountBadge").textContent = `Assigned: Line ${assigned}`;
+    return;
+  }
+
+  lineSelect.disabled = false;
+  const lineSet = new Set();
+  for (let i = 1; i <= 14; i++) lineSet.add(i);
+  masterEmployees.forEach(e => {
+    const ln = Number(e.line);
+    if (!isNaN(ln) && ln > 0) lineSet.add(ln);
+  });
+  const sortedLines = [...lineSet].sort((a, b) => a - b);
+  const prevLine = lineSelect.value;
+
+  lineSelect.innerHTML = sortedLines.map(i => `<option value="${i}">Line ${i}</option>`).join("");
+  if (prevLine && sortedLines.includes(Number(prevLine))) {
+    lineSelect.value = prevLine;
+  } else {
+    lineSelect.value = "1";
+  }
+  document.getElementById("lineCountBadge").textContent = `${sortedLines.length} Lines`;
+}
+
+function refreshFilterControls() {
+  const source = getAccessibleMasterEmployees();
+
+  const cardDropdown = document.getElementById("cardDropdownFilter");
+  const prevCardVal = cardDropdown.value;
+  const uniqueCardMap = new Map();
+  source.forEach(emp => {
+    const c = String(emp.cardNo ?? "").trim();
+    if (c && !uniqueCardMap.has(c)) {
+      uniqueCardMap.set(c, emp.name || "");
+    }
+  });
+  const sortedCards = [...uniqueCardMap.keys()].sort(compareCardAsc);
+  cardDropdown.innerHTML = `<option value="">All Card Nos. (Ascending)</option>` +
+    sortedCards.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)} - ${escapeHtml(uniqueCardMap.get(c))}</option>`).join("");
+  if (sortedCards.includes(prevCardVal)) {
+    cardDropdown.value = prevCardVal;
+  }
+
+  const secFilter = document.getElementById("sectionFilterSelect");
+  const prevSecVal = secFilter.value;
+  const sections = getAllSectionsSorted();
+  secFilter.innerHTML = `<option value="ALL">All Sections (A-Z)</option>` +
+    sections.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+  if (sections.includes(prevSecVal)) {
+    secFilter.value = prevSecVal;
+  }
+
+  const modelFilter = document.getElementById("modelCategoryFilter");
+  const prevModelVal = modelFilter.value;
+  const categories = uniqueSortedAlpha(source.map(e => extractModelCategory(e.optnCode)));
+  modelFilter.innerHTML = `<option value="ALL">All Model Categories</option>` +
+    categories.map(cat => `<option value="${escapeHtml(cat)}">Model ${escapeHtml(cat)}</option>`).join("");
+  if (categories.includes(prevModelVal)) {
+    modelFilter.value = prevModelVal;
+  }
+
+  const opFilter = document.getElementById("operationFilterSelect");
+  const prevOpVal = opFilter.value;
+  const operations = uniqueSortedAlpha(source.map(e => e.operation));
+  opFilter.innerHTML = `<option value="ALL">All Operations (A-Z)</option>` +
+    operations.map(op => `<option value="${escapeHtml(op)}">${escapeHtml(op)}</option>`).join("");
+  if (operations.includes(prevOpVal)) {
+    opFilter.value = prevOpVal;
+  }
+}
+
+function getDefaultWorkingHours() {
+  const workMins = parseFloat(document.getElementById("workingMinutes").value) || 540;
+  return Number((workMins / 60).toFixed(2));
+}
+
+function calcTargetFromSam(samVal, workingHoursVal) {
+  const sam = parseFloat(samVal) || 0;
+  const availMins = (parseFloat(workingHoursVal) || 0) * 60;
+  if (sam <= 0 || availMins <= 0) return 0;
+  return Number((availMins / sam).toFixed(1));
+}
+
+function loadLine(lineNum) {
+  // Enforce writer restriction
+  if (currentUser && currentUser.role === "writer" && Number(lineNum) !== Number(currentUser.line)) {
+    lineNum = Number(currentUser.line);
+    document.getElementById("lineSelect").value = String(lineNum);
+  }
+
+  updateLockedLineUI(lineNum);
+  const dateStr = document.getElementById("prodDate").value || "2026-11-29";
+  const defaultHours = getDefaultWorkingHours();
+
+  // Check if saved production exists for this date & line
+  let savedMap = new Map();
+  try {
+    const savedRaw = localStorage.getItem(getProdStorageKey(dateStr, lineNum));
+    if (savedRaw) {
+      const savedObj = JSON.parse(savedRaw);
+      if (savedObj.supervisor) {
+        document.getElementById("supervisorInput").value = savedObj.supervisor;
+      }
+      if (Array.isArray(savedObj.rows)) {
+        savedObj.rows.forEach(r => savedMap.set(String(r.cardNo).trim(), r));
+      }
+    }
+  } catch (e) {}
+
+  const lineEmployees = masterEmployees
+    .filter(e => Number(e.line) === Number(lineNum))
+    .sort((a, b) => compareCardAsc(a.cardNo, b.cardNo));
+
+  activeRows = lineEmployees.map(emp => {
+    const savedRow = savedMap.get(String(emp.cardNo).trim());
+    if (savedRow) {
+      return { ...savedRow, line: Number(lineNum) };
+    }
+    const samVal = parseFloat(emp.sam) || 0;
+    return {
+      line: Number(lineNum),
+      cardNo: emp.cardNo,
+      name: emp.name,
+      doj: emp.doj,
+      grade: emp.grade,
+      section: emp.section || "",
+      optnCode: emp.optnCode,
+      machine: emp.machine,
+      operation: emp.operation,
+      sam: samVal,
+      target: calcTargetFromSam(samVal, defaultHours),
+      customTarget: false,
+      workingHours: defaultHours,
+      customHours: false,
+      hours: ["", "", "", "", "", "", "", "", ""],
+      sing: "",
+      remarks: ""
+    };
+  });
+
+  renderTable();
+}
+
+function onDateChange() {
+  loadLine(Number(document.getElementById("lineSelect").value));
+}
+
+function onLineChange() {
+  const lineNum = Number(document.getElementById("lineSelect").value);
+  loadLine(lineNum);
+}
+
+function onWorkingMinutesChange() {
+  const defaultHours = getDefaultWorkingHours();
+  activeRows.forEach(row => {
+    if (!row.customHours) {
+      row.workingHours = defaultHours;
+    }
+    if (!row.customTarget) {
+      row.target = calcTargetFromSam(row.sam, row.workingHours);
+    }
+  });
+  renderTable();
+}
+
+function onCardDropdownFilterChange() {
+  const val = document.getElementById("cardDropdownFilter").value;
+  document.getElementById("cardFilterInput").value = val;
+  renderTable();
+}
+
+function resetTableFilters() {
+  document.getElementById("cardFilterInput").value = "";
+  document.getElementById("cardDropdownFilter").value = "";
+  document.getElementById("sectionFilterSelect").value = "ALL";
+  document.getElementById("modelCategoryFilter").value = "ALL";
+  document.getElementById("operationFilterSelect").value = "ALL";
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById("prodBody");
+  tbody.innerHTML = "";
+
+  const cardTextQuery = document.getElementById("cardFilterInput").value.trim().toLowerCase();
+  const cardDropQuery = document.getElementById("cardDropdownFilter").value.trim();
+  const selectedSectionFilter = document.getElementById("sectionFilterSelect").value;
+  const selectedModelCat = document.getElementById("modelCategoryFilter").value;
+  const selectedOpFilter = document.getElementById("operationFilterSelect").value;
+
+  const source = getAccessibleMasterEmployees();
+
+  const uniqueCardList = [];
+  const seenCardKeys = new Set();
+  [...source]
+    .sort((a, b) => compareCardAsc(a.cardNo, b.cardNo))
+    .forEach(emp => {
+      const c = String(emp.cardNo ?? "").trim();
+      if (c && !seenCardKeys.has(c)) {
+        seenCardKeys.add(c);
+        uniqueCardList.push({ cardNo: c, name: emp.name || "" });
+      }
+    });
+
+  const uniqueSections = getAllSectionsSorted();
+  const uniqueMachines = uniqueSortedAlpha(source.map(e => e.machine));
+  const uniqueOperations = uniqueSortedAlpha(source.map(e => e.operation));
+  const sortedRows = [...activeRows].sort((a, b) => compareCardAsc(a.cardNo, b.cardNo));
+
+  let visibleIndex = 0;
+  const visibleRows = [];
+
+  sortedRows.forEach((row) => {
+    const rowIdx = activeRows.indexOf(row);
+    const cardStr = String(row.cardNo ?? "").trim();
+    const nameStr = String(row.name ?? "").trim();
+    const rowCat = extractModelCategory(row.optnCode);
+
+    if (cardDropQuery && cardStr !== cardDropQuery) return;
+    if (cardTextQuery && !cardStr.toLowerCase().includes(cardTextQuery) && !nameStr.toLowerCase().includes(cardTextQuery)) return;
+    if (selectedSectionFilter !== "ALL" && String(row.section ?? "").trim() !== selectedSectionFilter) return;
+    if (selectedModelCat !== "ALL" && rowCat !== selectedModelCat) return;
+    if (selectedOpFilter !== "ALL" && String(row.operation ?? "").trim() !== selectedOpFilter) return;
+
+    visibleIndex++;
+    visibleRows.push(row);
+
+    let cardSelectHtml = `<option value="">Select Card No.</option>`;
+    uniqueCardList.forEach(item => {
+      const sel = item.cardNo === cardStr ? "selected" : "";
+      cardSelectHtml += `<option value="${escapeHtml(item.cardNo)}" ${sel}>${escapeHtml(item.cardNo)} - ${escapeHtml(item.name)}</option>`;
+    });
+
+    const curSec = String(row.section ?? "").trim();
+    const secList = curSec && !uniqueSections.includes(curSec)
+      ? [curSec, ...uniqueSections].sort(compareAlphaAsc)
+      : uniqueSections;
+    const sectionSelectHtml = `<option value="">Select Section</option>` +
+      secList.map(s => `<option value="${escapeHtml(s)}" ${s === curSec ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+
+    const optnSelectHtml = buildCategorizedOptnOptions(row.optnCode, selectedModelCat);
+
+    const curMachine = String(row.machine ?? "").trim();
+    const machineList = curMachine && !uniqueMachines.includes(curMachine)
+      ? [curMachine, ...uniqueMachines].sort(compareAlphaAsc)
+      : uniqueMachines;
+    const machineSelectHtml = `<option value="">Select Machine</option>` +
+      machineList.map(m => `<option value="${escapeHtml(m)}" ${m === curMachine ? "selected" : ""}>${escapeHtml(m)}</option>`).join("");
+
+    const curOp = String(row.operation ?? "").trim();
+    const opList = curOp && !uniqueOperations.includes(curOp)
+      ? [curOp, ...uniqueOperations].sort(compareAlphaAsc)
+      : uniqueOperations;
+    const opSelectHtml = `<option value="">Select Operation</option>` +
+      opList.map(op => `<option value="${escapeHtml(op)}" ${op === curOp ? "selected" : ""}>${escapeHtml(op)}</option>`).join("");
+
+    const hourCells = row.hours.map((val, hIdx) =>
+      `<td><input type="number" class="w-hr" min="0" value="${escapeHtml(val)}" oninput="onHourChange(${rowIdx}, ${hIdx}, this.value)" /></td>`
+    ).join("");
+
+    const prod = row.hours.reduce((sum, v) => sum + (parseFloat(v) || 0), 0);
+    const samVal = parseFloat(row.sam) || 0;
+    const samProd = prod * samVal;
+    const availMins = (parseFloat(row.workingHours) || 0) * 60;
+    const eff = availMins > 0 ? (samProd / availMins) * 100 : 0;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${visibleIndex}</td>
+      <td>${escapeHtml(row.line)}</td>
+      <td><select onchange="onRowCardSelect(${rowIdx}, this.value)">${cardSelectHtml}</select></td>
+      <td>${escapeHtml(row.name || "-")}</td>
+      <td>${escapeHtml(row.doj || "-")}</td>
+      <td>${escapeHtml(row.grade || "-")}</td>
+      <td><select onchange="onRowSectionSelect(${rowIdx}, this.value)">${sectionSelectHtml}</select></td>
+      <td><select onchange="onRowOptnSelect(${rowIdx}, this.value)">${optnSelectHtml}</select></td>
+      <td><select onchange="onRowMachineSelect(${rowIdx}, this.value)">${machineSelectHtml}</select></td>
+      <td><select onchange="onRowOperationSelect(${rowIdx}, this.value)">${opSelectHtml}</select></td>
+      <td><input type="number" step="0.01" min="0" class="w-sam" id="inp-sam-${rowIdx}" value="${escapeHtml(row.sam)}" oninput="onRowSamChange(${rowIdx}, this.value)" /></td>
+      <td><input type="number" step="0.1" min="0" class="w-tgt" id="inp-tgt-${rowIdx}" value="${escapeHtml(row.target)}" oninput="onRowTargetChange(${rowIdx}, this.value)" /></td>
+      <td><input type="number" step="0.5" min="0" class="w-whr" id="inp-whr-${rowIdx}" value="${escapeHtml(row.workingHours)}" oninput="onRowWorkHoursChange(${rowIdx}, this.value)" /></td>
+      ${hourCells}
+      <td id="cell-prod-${rowIdx}"><strong>${prod}</strong></td>
+      <td id="cell-sam-${rowIdx}">${samProd.toFixed(2)}</td>
+      <td id="cell-eff-${rowIdx}"><strong>${eff.toFixed(1)}%</strong></td>
+      <td><input type="text" class="w-hr" value="${escapeHtml(row.sing)}" oninput="activeRows[${rowIdx}].sing = this.value" /></td>
+      <td><input type="text" class="w-rem" value="${escapeHtml(row.remarks)}" oninput="activeRows[${rowIdx}].remarks = this.value" /></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  updateKPIs(visibleRows);
+}
+
+function onRowCardSelect(rowIdx, cardNo) {
+  const emp = getAccessibleMasterEmployees().find(e => String(e.cardNo).trim() === String(cardNo).trim());
+  if (!emp) return;
+  // Selecting Card No. reflects ONLY Name, DOJ, and Grade
+  activeRows[rowIdx].cardNo = emp.cardNo;
+  activeRows[rowIdx].name = emp.name || "";
+  activeRows[rowIdx].doj = emp.doj || "";
+  activeRows[rowIdx].grade = emp.grade || "";
+  renderTable();
+}
+
+function onRowSectionSelect(rowIdx, secVal) {
+  activeRows[rowIdx].section = secVal;
+}
+
+function onRowOptnSelect(rowIdx, optnCode) {
+  activeRows[rowIdx].optnCode = optnCode;
+  const match = getAccessibleMasterEmployees().find(e => String(e.optnCode).trim() === String(optnCode).trim())
+    || masterEmployees.find(e => String(e.optnCode).trim() === String(optnCode).trim());
+  if (match) {
+    // Selecting Optn Code reflects Section, Machine, Operation, SAM, and Target
+    activeRows[rowIdx].section = match.section || "";
+    activeRows[rowIdx].machine = match.machine || "";
+    activeRows[rowIdx].operation = match.operation || "";
+    const samVal = parseFloat(match.sam) || 0;
+    activeRows[rowIdx].sam = samVal;
+    activeRows[rowIdx].target = calcTargetFromSam(samVal, activeRows[rowIdx].workingHours);
+    activeRows[rowIdx].customTarget = false;
+  }
+  renderTable();
+}
+
+function onRowMachineSelect(rowIdx, machineVal) {
+  activeRows[rowIdx].machine = machineVal;
+}
+
+function onRowOperationSelect(rowIdx, opVal) {
+  activeRows[rowIdx].operation = opVal;
+  const match = getAccessibleMasterEmployees().find(e => String(e.operation).trim() === String(opVal).trim());
+  if (match && match.sam) {
+    const samVal = parseFloat(match.sam) || 0;
+    activeRows[rowIdx].sam = samVal;
+    if (!activeRows[rowIdx].customTarget) {
+      activeRows[rowIdx].target = calcTargetFromSam(samVal, activeRows[rowIdx].workingHours);
+    }
+    renderTable();
+  }
+}
+
+// Smooth SAM editing without losing input focus
+function onRowSamChange(rowIdx, val) {
+  const samVal = parseFloat(val);
+  activeRows[rowIdx].sam = isNaN(samVal) ? 0 : samVal;
+  if (!activeRows[rowIdx].customTarget) {
+    const newTarget = calcTargetFromSam(activeRows[rowIdx].sam, activeRows[rowIdx].workingHours);
+    activeRows[rowIdx].target = newTarget;
+    const tgtEl = document.getElementById(`inp-tgt-${rowIdx}`);
+    if (tgtEl) tgtEl.value = newTarget;
+  }
+  recalcRow(rowIdx);
+}
+
+function onRowTargetChange(rowIdx, val) {
+  activeRows[rowIdx].target = parseFloat(val) || 0;
+  activeRows[rowIdx].customTarget = true;
+}
+
+function onRowWorkHoursChange(rowIdx, val) {
+  const hrs = parseFloat(val) || 0;
+  activeRows[rowIdx].workingHours = hrs;
+  activeRows[rowIdx].customHours = true;
+  if (!activeRows[rowIdx].customTarget) {
+    const newTarget = calcTargetFromSam(activeRows[rowIdx].sam, hrs);
+    activeRows[rowIdx].target = newTarget;
+    const tgtEl = document.getElementById(`inp-tgt-${rowIdx}`);
+    if (tgtEl) tgtEl.value = newTarget;
+  }
+  recalcRow(rowIdx);
+}
+
+function onHourChange(rowIdx, hIdx, val) {
+  activeRows[rowIdx].hours[hIdx] = val;
+  recalcRow(rowIdx);
+}
+
+function recalcRow(rowIdx) {
+  const row = activeRows[rowIdx];
+  const prod = row.hours.reduce((sum, v) => sum + (parseFloat(v) || 0), 0);
+  const samVal = parseFloat(row.sam) || 0;
+  const samProd = prod * samVal;
+  const availMins = (parseFloat(row.workingHours) || 0) * 60;
+  const eff = availMins > 0 ? (samProd / availMins) * 100 : 0;
+
+  const prodEl = document.getElementById(`cell-prod-${rowIdx}`);
+  const samEl = document.getElementById(`cell-sam-${rowIdx}`);
+  const effEl = document.getElementById(`cell-eff-${rowIdx}`);
+  if (prodEl) prodEl.innerHTML = `<strong>${prod}</strong>`;
+  if (samEl) samEl.textContent = samProd.toFixed(2);
+  if (effEl) effEl.innerHTML = `<strong>${eff.toFixed(1)}%</strong>`;
+
+  updateKPIs(activeRows);
+}
+
+function updateKPIs(rowsForKpi) {
+  let totalProd = 0;
+  let totalSamProd = 0;
+  let totalAvailMins = 0;
+
+  rowsForKpi.forEach(row => {
+    const prod = row.hours.reduce((sum, v) => sum + (parseFloat(v) || 0), 0);
+    const samProd = prod * (parseFloat(row.sam) || 0);
+    totalProd += prod;
+    totalSamProd += samProd;
+    totalAvailMins += (parseFloat(row.workingHours) || 0) * 60;
+  });
+
+  const avgEff = totalAvailMins > 0 ? (totalSamProd / totalAvailMins) * 100 : 0;
+  document.getElementById("kpiEmp").textContent = rowsForKpi.length;
+  document.getElementById("kpiProd").textContent = totalProd;
+  document.getElementById("kpiSam").textContent = totalSamProd.toFixed(2);
+  document.getElementById("kpiEff").textContent = avgEff.toFixed(1) + "%";
+}
+
+function addNewOperator() {
+  const cardInput = document.getElementById("newCard");
+  const cardNo = cardInput.value.trim();
+  const name = document.getElementById("newName").value.trim();
+
+  if (!cardNo || !name) {
+    alert("Please enter both Card No. and Name.");
+    return;
+  }
+
+  // Strict unique Card No. check
+  const existing = findExistingEmployeeByCard(cardNo);
+  if (existing) {
+    checkDuplicateCardLive();
+    cardInput.focus();
+    alert(`Card No. "${cardNo}" already exists. Duplicate Card Numbers are not allowed.`);
+    return;
+  }
+
+  // Strictly lock new operator to the currently active line (and for writers, their assigned line)
+  const activeLine = currentUser.role === "writer"
+    ? Number(currentUser.line)
+    : Number(document.getElementById("lineSelect").value);
+
+  const newEmp = {
+    line: activeLine,
+    cardNo: cardNo,
+    name: name,
+    doj: document.getElementById("newDoj").value.trim(),
+    grade: document.getElementById("newGrade").value.trim(),
+    section: document.getElementById("newSection").value.trim(),
+    optnCode: document.getElementById("newOptn").value.trim(),
+    machine: document.getElementById("newMachine").value.trim(),
+    operation: document.getElementById("newOp").value.trim(),
+    sam: parseFloat(document.getElementById("newSam").value) || 0
+  };
+
+  masterEmployees.push(newEmp);
+  masterEmployees.sort((a, b) => compareCardAsc(a.cardNo, b.cardNo));
+  saveMasterToStorage();
+
+  ["newCard", "newName", "newDoj", "newGrade", "newSection", "newOptn", "newMachine", "newOp", "newSam"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  checkDuplicateCardLive();
+
+  updateEmployeeCountBadge();
+  refreshFilterControls();
+  loadLine(activeLine);
+  alert(`Operator "${name}" (Card No. ${cardNo}) added strictly to Line ${activeLine}.`);
+}
+
+function parseCsvLine(line) {
+  const cols = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      cols.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  cols.push(cur.trim());
+  return cols;
+}
+
+function findHeaderIndex(headers, patterns, fallbackIndex) {
+  for (let i = 0; i < headers.length; i++) {
+    const h = headers[i].toLowerCase().replace(/[^a-z0-9]/g, "");
+    for (const p of patterns) {
+      if (h === p || h.includes(p)) return i;
+    }
+  }
+  return fallbackIndex;
+}
+
+function importMasterCSV() {
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Only Admin can import the Employee Master CSV.");
+    return;
+  }
+
+  const fileInput = document.getElementById("csvFileInput");
+  if (!fileInput.files || !fileInput.files.length) {
+    alert("Please choose a CSV file first.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const rawText = String(evt.target.result || "").replace(/^\uFEFF/, "");
+    const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length < 2) {
+      alert("CSV file appears empty or has no data rows.");
+      return;
+    }
+
+    const headers = parseCsvLine(lines[0]);
+    const idxLine = findHeaderIndex(headers, ["lineno", "line"], 1);
+    const idxCard = findHeaderIndex(headers, ["cardno", "card", "empno", "empid"], 2);
+    const idxName = findHeaderIndex(headers, ["name", "operator", "employee"], 3);
+    const idxDoj = findHeaderIndex(headers, ["doj", "joining"], 4);
+    const idxGrade = findHeaderIndex(headers, ["grade"], 5);
+    const idxSection = findHeaderIndex(headers, ["section", "sec", "dept"], -1);
+    const idxOptn = findHeaderIndex(headers, ["optncode", "optioncode", "optn", "opcode"], 6);
+    const idxMachine = findHeaderIndex(headers, ["machine", "mc"], 7);
+    const idxOp = findHeaderIndex(headers, ["operation", "opname"], 8);
+    const idxSam = findHeaderIndex(headers, ["sam", "smv"], 9);
+
+    const parsed = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = parseCsvLine(lines[i]);
+      const cardVal = (cols[idxCard] || "").trim();
+      if (!cardVal) continue;
+      const lineRaw = (cols[idxLine] || "").replace(/[^\d]/g, "");
+      parsed.push({
+        line: Number(lineRaw) || 1,
+        cardNo: cardVal,
+        name: cols[idxName] || "",
+        doj: cols[idxDoj] || "",
+        grade: cols[idxGrade] || "",
+        section: idxSection >= 0 ? (cols[idxSection] || "") : "",
+        optnCode: cols[idxOptn] || "",
+        machine: cols[idxMachine] || "",
+        operation: cols[idxOp] || "",
+        sam: parseFloat(cols[idxSam]) || 0
+      });
+    }
+
+    if (parsed.length === 0) {
+      alert("No valid employee rows found.");
+      return;
+    }
+
+    masterEmployees = parsed.sort((a, b) => compareCardAsc(a.cardNo, b.cardNo));
+    saveMasterToStorage();
+    populateLineDropdowns();
+    updateEmployeeCountBadge();
+    refreshFilterControls();
+    checkDuplicateCardLive();
+
+    const currentLine = Number(document.getElementById("lineSelect").value);
+    loadLine(currentLine);
+    alert(`Successfully imported ${parsed.length} employees across all lines.`);
+  };
+  reader.readAsText(fileInput.files[0]);
+}
+
+function downloadMasterTemplate() {
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Only Admin can download the Master Template.");
+    return;
+  }
+  const header = "SR NO,Line No,Card No,Name,DOJ,GRADE,Section,Optn Code,Machine,OPERATION,SAM\n";
+  const body = masterEmployees.map((e, i) =>
+    `${i + 1},${e.line},"${e.cardNo}","${e.name}","${e.doj}","${e.grade}","${e.section || ""}","${e.optnCode}","${e.machine}","${e.operation}",${e.sam}`
+  ).join("\n");
+  triggerCsvDownload(header + body, "employee_master_template.csv");
+}
+
+function formatRowToCsv(r, srNo, supervisorName, dateStr) {
+  const prod = r.hours.reduce((s, v) => s + (parseFloat(v) || 0), 0);
+  const samVal = parseFloat(r.sam) || 0;
+  const samProd = prod * samVal;
+  const availMins = (parseFloat(r.workingHours) || 0) * 60;
+  const eff = availMins > 0 ? ((samProd / availMins) * 100).toFixed(1) + "%" : "0.0%";
+  const model = extractModelCategory(r.optnCode);
+  return `${srNo},"${dateStr}",${r.line},"${supervisorName}","${r.cardNo}","${r.name}","${r.doj}","${r.grade}","${r.section || ""}","${model}","${r.optnCode}","${r.machine}","${r.operation}",${samVal},${r.target},${r.workingHours},${r.hours.join(",")},${prod},${samProd.toFixed(2)},${eff},"${r.sing || ""}","${r.remarks || ""}"`;
+}
+
+function exportLineCSV() {
+  const activeLine = currentUser.role === "writer"
+    ? Number(currentUser.line)
+    : Number(document.getElementById("lineSelect").value);
+
+  const dateStr = document.getElementById("prodDate").value || "2026-11-29";
+  const supervisorName = document.getElementById("supervisorInput").value.trim();
+
+  const header = "SR,DATE,LINE NO,SUPERVISOR,CARD NO,NAME,DOJ,GRADE,SECTION,MODEL,OPTN CODE,MACHINE,OPERATION,SAM,TARGET,WORKING HOURS,H1,H2,H3,H4,H5,H6,H7,H8,H9,PRODUCTION,SAM PRODUCED,EFF %,SING,REMARKS\n";
+  const sorted = [...activeRows].sort((a, b) => compareCardAsc(a.cardNo, b.cardNo));
+  const lines = sorted.map((r, i) => formatRowToCsv(r, i + 1, supervisorName, dateStr)).join("\n");
+  triggerCsvDownload(header + lines, `line_${activeLine}_production_${dateStr}.csv`);
+}
+
+function exportAllCombinedCSV() {
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Access Denied: Only Admin can export all lines combined.");
+    return;
+  }
+
+  // Save current active line first so latest edits are included
+  saveProductionData(true);
+
+  const dateStr = document.getElementById("prodDate").value || "2026-11-29";
+  const defaultHours = getDefaultWorkingHours();
+  const header = "SR,DATE,LINE NO,SUPERVISOR,CARD NO,NAME,DOJ,GRADE,SECTION,MODEL,OPTN CODE,MACHINE,OPERATION,SAM,TARGET,WORKING HOURS,H1,H2,H3,H4,H5,H6,H7,H8,H9,PRODUCTION,SAM PRODUCED,EFF %,SING,REMARKS\n";
+
+  // Collect all unique line numbers sorted ascending (1..14+)
+  const lineSet = new Set();
+  for (let i = 1; i <= 14; i++) lineSet.add(i);
+  masterEmployees.forEach(e => {
+    const ln = Number(e.line);
+    if (!isNaN(ln) && ln > 0) lineSet.add(ln);
+  });
+  const sortedLines = [...lineSet].sort((a, b) => a - b);
+
+  const allCsvRows = [];
+  let srCounter = 1;
+
+  sortedLines.forEach(lineNum => {
+    let savedMap = new Map();
+    let supName = "";
+    try {
+      const savedRaw = localStorage.getItem(getProdStorageKey(dateStr, lineNum));
+      if (savedRaw) {
+        const savedObj = JSON.parse(savedRaw);
+        supName = savedObj.supervisor || "";
+        if (Array.isArray(savedObj.rows)) {
+          savedObj.rows.forEach(r => savedMap.set(String(r.cardNo).trim(), r));
+        }
+      }
+    } catch (e) {}
+
+    const lineEmps = masterEmployees
+      .filter(e => Number(e.line) === Number(lineNum))
+      .sort((a, b) => compareCardAsc(a.cardNo, b.cardNo));
+
+    lineEmps.forEach(emp => {
+      const savedRow = savedMap.get(String(emp.cardNo).trim());
+      const rowObj = savedRow || {
+        line: lineNum,
+        cardNo: emp.cardNo,
+        name: emp.name,
+        doj: emp.doj,
+        grade: emp.grade,
+        section: emp.section || "",
+        optnCode: emp.optnCode,
+        machine: emp.machine,
+        operation: emp.operation,
+        sam: parseFloat(emp.sam) || 0,
+        target: calcTargetFromSam(emp.sam, defaultHours),
+        workingHours: defaultHours,
+        hours: ["", "", "", "", "", "", "", "", ""],
+        sing: "",
+        remarks: ""
+      };
+      allCsvRows.push(formatRowToCsv(rowObj, srCounter++, supName, dateStr));
+    });
+  });
+
+  triggerCsvDownload(header + allCsvRows.join("\n"), `ALL_LINES_COMBINED_MASTER_${dateStr}.csv`);
+}
+
+function saveProductionData(silent = false) {
+  const activeLine = currentUser.role === "writer"
+    ? Number(currentUser.line)
+    : Number(document.getElementById("lineSelect").value);
+  const dateStr = document.getElementById("prodDate").value || "2026-11-29";
+  const payload = {
+    date: dateStr,
+    line: activeLine,
+    supervisor: document.getElementById("supervisorInput").value.trim(),
+    rows: activeRows
+  };
+  localStorage.setItem(getProdStorageKey(dateStr, activeLine), JSON.stringify(payload));
+  if (!silent) {
+    alert(`Production data for Line ${activeLine} (${dateStr}) saved successfully.`);
+  }
+}
+
+
+function clearAllData() {
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Only Admin can clear all data.");
+    return;
+  }
+  if (!confirm("Are you sure you want to permanently remove all existing employee master data and saved production entries?")) {
+    return;
+  }
+  masterEmployees = [];
+  activeRows = [];
+  localStorage.removeItem(STORAGE_MASTER_KEY);
+  const keysToRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(STORAGE_PROD_PREFIX)) {
+      keysToRemove.push(k);
+    }
+  }
+  keysToRemove.forEach(k => localStorage.removeItem(k));
+  populateLineDropdowns();
+  updateEmployeeCountBadge();
+  refreshFilterControls();
+  renderTable();
+  alert("All existing data has been cleared.");
+}
+
+function triggerCsvDownload(csvText, fileName) {
+  const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName;
+  a.click();
+}
+
+// Restore session on page refresh if logged in
+(function bootstrap() {
+  try {
+    const savedSession = sessionStorage.getItem(STORAGE_SESSION_KEY);
+    if (savedSession) {
+      const parsed = JSON.parse(savedSession);
+      if (parsed && USERS[parsed.username]) {
+        currentUser = parsed;
+        enterApp();
+        return;
+      }
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
